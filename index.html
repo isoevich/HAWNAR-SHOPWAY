@@ -1,0 +1,1573 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HAWKIS NARSTS SHOPWAY</title>
+  <style>
+    :root {
+      --green: #39ff14;
+      --yellow: #ffee00;
+      --bg-dark: #0b0b0d;
+      --card: rgba(11, 18, 13, 0.8);
+      --border: rgba(255, 255, 255, 0.16);
+      --accent: #39ff14;
+      --accent-text: #0b140c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #fff;
+      background: #0b0f0c;
+      overflow-x: hidden;
+    }
+
+    /* Боковые декоративные рельсы (60fps GPU-слои) */
+    .side-rails {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .side-rail {
+      position: fixed;
+      top: 68px;
+      bottom: 0;
+      width: 18px;
+      opacity: 0.48;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0 22px,
+        var(--accent) 22px 26px,
+        transparent 26px 56px,
+        rgba(255, 255, 255, 0.45) 56px 58px,
+        transparent 58px 92px
+      );
+      mask-image: linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .side-rail.left { left: 4px; }
+    .side-rail.right { right: 4px; }
+    @media (max-width: 900px) { .side-rail { display: none; } }
+
+    /* Многослойный фон с непрерывным crossfade при скролле */
+    .bg-stack {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateZ(0);
+      will-change: opacity;
+    }
+    .bg-layer[data-theme="brawl"] {
+      background: linear-gradient(180deg, #0b3312 0%, #1b6b1d 36%, #749b12 72%, #d9c200 100%);
+    }
+    .bg-layer[data-theme="roblox"] {
+      background: linear-gradient(180deg, #dff3ff 0%, #7ec8ff 55%, #f4faff 100%);
+    }
+    .bg-layer[data-theme="tiktok"] {
+      background: linear-gradient(135deg, #0b0d12 0%, #171923 35%, #ff2a55 72%, #f8fafc 100%);
+    }
+    .bg-layer[data-theme="standoff"] {
+      background: linear-gradient(180deg, #121214 0%, #29240e 45%, #eab308 100%);
+    }
+    .bg-layer[data-theme="amongus"] {
+      background: radial-gradient(circle at 20% 20%, #151929 0%, #07080d 65%, #030407 100%);
+    }
+    .bg-layer[data-theme="telegram"] {
+      background: linear-gradient(180deg, #e8f5ff 0%, #7cc6f8 48%, #1d8fe1 100%);
+    }
+    .bg-layer[data-theme="fcmobile"] {
+      background: linear-gradient(180deg, #0f5132 0%, #2e9e5b 52%, #eefbf3 100%);
+    }
+    .bg-layer[data-theme="chatgpt"] {
+      background: linear-gradient(160deg, #0b1915 0%, #12362d 50%, #1d5c4c 100%);
+    }
+    .bg-layer[data-theme="steam"] {
+      background: linear-gradient(180deg, #05080f 0%, #0c182c 52%, #132847 100%);
+    }
+
+    .space-stars {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateZ(0);
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.9), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(2px 2px at 44% 34%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(1.2px 1.2px at 63% 81%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1.8px 1.8px at 78% 22%, rgba(255, 255, 255, 0.92), transparent),
+        radial-gradient(1px 1px at 91% 64%, rgba(255, 255, 255, 0.7), transparent);
+      background-size: 260px 260px;
+    }
+
+    .tiktok-beam {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, 0.55) 45%, rgba(255, 0, 80, 0.65) 50%, rgba(0, 242, 234, 0.65) 55%, transparent 64%);
+      background-size: 240% 100%;
+      animation: beamSweep 5s linear infinite;
+    }
+    @keyframes beamSweep { 0% { background-position: 140% 0; } 100% { background-position: -140% 0; } }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: grid;
+      place-items: center;
+      background: var(--bg-dark);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #preloader.done { opacity: 0; visibility: hidden; }
+
+    .hn-mark {
+      display: flex;
+      align-items: center;
+      font-size: clamp(82px, 22vw, 136px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+    .hn-mark .h {
+      color: var(--green);
+      opacity: 0;
+      transform: translate3d(-20px, 0, 0);
+      text-shadow: 0 0 12px rgba(57, 255, 20, 0.85), 0 0 34px rgba(57, 255, 20, 0.55);
+      animation: slideIn 0.55s ease forwards, pulseGreen 2s ease-in-out infinite alternate;
+    }
+    .hn-mark .n {
+      color: var(--yellow);
+      opacity: 0;
+      transform: translate3d(20px, 0, 0);
+      text-shadow: 0 0 12px rgba(255, 238, 0, 0.85), 0 0 34px rgba(255, 238, 0, 0.55);
+      animation: slideIn 0.55s ease 0.18s forwards, pulseYellow 2s ease-in-out 0.3s infinite alternate;
+    }
+    @keyframes slideIn { to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes pulseGreen {
+      from { text-shadow: 0 0 10px rgba(57, 255, 20, 0.7), 0 0 26px rgba(57, 255, 20, 0.4); }
+      to { text-shadow: 0 0 18px rgba(57, 255, 20, 1), 0 0 48px rgba(57, 255, 20, 0.75); }
+    }
+    @keyframes pulseYellow {
+      from { text-shadow: 0 0 10px rgba(255, 238, 0, 0.7), 0 0 26px rgba(255, 238, 0, 0.4); }
+      to { text-shadow: 0 0 18px rgba(255, 238, 0, 1), 0 0 48px rgba(255, 238, 0, 0.75); }
+    }
+
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: #fff;
+      filter: blur(2.4px);
+      will-change: transform;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall { to { transform: translate3d(28px, 108vh, 0); } }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(9, 18, 12, 0.8);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .logo { font-size: 17px; font-weight: 900; letter-spacing: 0.04em; }
+    .logo .hawkis { color: var(--green); text-shadow: 0 0 10px rgba(57, 255, 20, 0.55); }
+    .logo .narsts { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 238, 0, 0.55); }
+
+    .dots-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+    .dots-btn i { display: block; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    .backdrop.open { opacity: 1; visibility: visible; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 210;
+      width: min(310px, 86vw);
+      height: 100%;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(14, 19, 16, 0.96);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      transform: translate3d(100%, 0, 0);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .drawer.open { transform: translate3d(0, 0, 0); }
+
+    .drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .drawer-close { background: none; border: 0; color: #fff; font-size: 28px; cursor: pointer; line-height: 1; }
+    .drawer-nav { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+    .drawer-nav button {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .drawer-nav button.active { background: rgba(255, 255, 255, 0.13); border-color: var(--accent); }
+
+    .drawer-support {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .drawer-support a { color: var(--green); font-weight: 800; text-decoration: none; }
+
+    .wrap { position: relative; z-index: 2; max-width: 1140px; margin: 0 auto; padding: 20px 16px 52px; }
+
+    /* Поиск + три линии фильтра/сортировки */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #fff;
+      background: rgba(10, 15, 12, 0.45);
+      backdrop-filter: blur(10px);
+      border-radius: 10px 10px 0 0;
+    }
+    .search-icon { width: 18px; height: 18px; flex: 0 0 auto; color: #fff; }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+    .search-input::placeholder { color: rgba(255, 255, 255, 0.86); }
+    .filter-lines-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3.5px;
+      width: 34px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      padding: 0 7px;
+    }
+    .filter-lines-btn span { height: 2px; border-radius: 2px; background: #fff; }
+    .search-clear {
+      display: none;
+      border: 0;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .search-clear.visible { display: inline-block; }
+
+    .filter-panel {
+      display: none;
+      margin-bottom: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(11, 17, 13, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(14px);
+    }
+    .filter-panel.open { display: block; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .filter-label { display: block; font-size: 12px; font-weight: 800; color: var(--yellow); margin-bottom: 6px; }
+    .price-inputs input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 13px;
+    }
+    .checks-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .game-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .game-check input { accent-color: var(--green); }
+    .filter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-all {
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: #0b140c;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-sort {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .search-results {
+      display: none;
+      margin-bottom: 22px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(11, 17, 13, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+    }
+    .search-results.open { display: block; }
+    .search-meta { font-size: 13px; font-weight: 800; color: var(--yellow); margin-bottom: 10px; }
+    .search-hits { display: flex; flex-direction: column; gap: 8px; }
+    .search-hit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .search-hit-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .search-hit-img {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
+      object-fit: cover;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .search-hit-game { font-size: 11px; color: rgba(255, 255, 255, 0.65); text-transform: uppercase; }
+    .search-hit-title { font-size: 14px; font-weight: 800; }
+    .search-hit-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-hit-price { color: var(--green); font-weight: 800; font-size: 13px; white-space: nowrap; }
+
+    /* Главное меню: 4 горизонтальных ряда с прокруткой */
+    .hero-box {
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(11, 17, 13, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 18px;
+    }
+    .hero-lead { font-size: clamp(18px, 3.2vw, 24px); font-weight: 900; line-height: 1.25; margin-bottom: 16px; }
+    .hero-lead .h-accent { color: var(--green); }
+    .hero-lead .n-accent { color: var(--yellow); }
+
+    .rows-stack { display: flex; flex-direction: column; gap: 14px; }
+    .row-block {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+    .row-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+    .row-controls { display: flex; gap: 6px; }
+    .row-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .row-track {
+      display: flex;
+      gap: 11px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .row-track::-webkit-scrollbar { display: none; }
+    .row-card {
+      flex: 0 0 196px;
+      scroll-snap-align: start;
+      padding: 9px;
+      border-radius: 12px;
+      background: rgba(12, 20, 15, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .row-card img { width: 100%; height: 96px; object-fit: cover; border-radius: 8px; background: rgba(0, 0, 0, 0.35); }
+    .row-card-game { font-size: 10px; text-transform: uppercase; color: rgba(255, 255, 255, 0.62); }
+    .row-card-name { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+    .row-card-price { color: var(--green); font-size: 12.5px; font-weight: 800; margin-top: auto; }
+
+    .game-section { padding-top: 14px; margin-bottom: 24px; }
+    .game-section.hidden-by-filter { display: none; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 0 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(10, 14, 12, 0.58);
+      backdrop-filter: blur(8px);
+    }
+    .section-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .section-icon { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.25); }
+    .section-title { font-size: 15px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+    .section-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .section-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: rgba(11, 17, 13, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .section-banner img { width: 66px; height: 66px; object-fit: cover; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.25); }
+    .section-banner-title { font-size: 15px; font-weight: 900; }
+    .section-banner-sub { font-size: 12px; color: rgba(255, 255, 255, 0.82); margin-top: 2px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .card.hidden-by-filter { display: none; }
+
+    .sale-badge {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #0d120e;
+      color: var(--green);
+      border: 1px solid rgba(57, 255, 20, 0.55);
+    }
+
+    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: rgba(0, 0, 0, 0.35); margin-bottom: 10px; }
+    .card-name { font-size: 14px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag-violet {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(124, 58, 237, 0.4);
+      border: 1px solid rgba(167, 139, 250, 0.72);
+      color: #ede9fe;
+    }
+
+    .price { margin-top: auto; margin-bottom: 10px; display: flex; align-items: baseline; gap: 8px; }
+    .price .now { color: var(--green); font-size: 15px; font-weight: 800; }
+    .price .old { color: rgba(255, 255, 255, 0.55); font-size: 12px; text-decoration: line-through; }
+
+    .btn-buy, .variant-pick {
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-buy { width: 100%; }
+
+    .variants-toggle {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    .variants-list { display: none; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .variants-list.open { display: flex; }
+    .variant-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.32);
+      font-size: 12px;
+    }
+    .variant-price { color: var(--green); font-weight: 800; }
+
+    .gpt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .gpt-card {
+      padding: 16px;
+      border-radius: 15px;
+      background: rgba(9, 20, 17, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gpt-card.hidden-by-filter { display: none; }
+    .gpt-head { display: flex; align-items: center; gap: 10px; }
+    .gpt-head img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+    .gpt-price { font-size: 17px; font-weight: 900; color: var(--green); }
+    .gpt-features { display: none; padding-left: 18px; font-size: 12.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.9); }
+    .gpt-features.open { display: block; }
+
+    .tg-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .tg-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .tg-box h3 { font-size: 13px; font-weight: 800; text-transform: uppercase; color: var(--yellow); margin-bottom: 10px; }
+
+    .about-card {
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: none;
+      place-items: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+    .modal.open { display: grid; }
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      padding: 22px;
+      border-radius: 14px;
+      background: #141915;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .modal-close { position: absolute; top: 10px; right: 14px; background: none; border: 0; color: #fff; font-size: 24px; cursor: pointer; }
+    .modal-card h2 { font-size: 16px; color: var(--yellow); margin-bottom: 12px; }
+    .tg-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .tg-row a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(57, 255, 20, 0.14);
+      border: 1px solid rgba(57, 255, 20, 0.45);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+    }
+    .msg-box { padding: 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font-size: 13px; line-height: 1.45; margin-bottom: 12px; }
+    .btn-copy {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: #0b140c;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 2;
+      padding: 28px 16px 38px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.75;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 9px; }
+      .card-name { font-size: 12px; }
+      .price .now { font-size: 13px; }
+      .search-hit { flex-direction: column; align-items: flex-start; }
+      .row-card { flex: 0 0 164px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader" aria-hidden="true">
+    <div class="hn-mark"><span class="h">H</span><span class="n">N</span></div>
+  </div>
+
+  <div class="bg-stack" id="bgStack" aria-hidden="true">
+    <div class="bg-layer" data-theme="brawl" style="opacity:1"></div>
+    <div class="bg-layer" data-theme="roblox"></div>
+    <div class="bg-layer" data-theme="tiktok"></div>
+    <div class="bg-layer" data-theme="standoff"></div>
+    <div class="bg-layer" data-theme="amongus"></div>
+    <div class="bg-layer" data-theme="telegram"></div>
+    <div class="bg-layer" data-theme="fcmobile"></div>
+    <div class="bg-layer" data-theme="chatgpt"></div>
+    <div class="bg-layer" data-theme="steam"></div>
+  </div>
+  <div class="space-stars" id="spaceStars" aria-hidden="true"></div>
+  <div class="tiktok-beam" id="tiktokBeam" aria-hidden="true"></div>
+  <div class="side-rails" aria-hidden="true">
+    <div class="side-rail left"></div>
+    <div class="side-rail right"></div>
+  </div>
+  <div class="ambient" aria-hidden="true"><div id="snow"></div></div>
+
+  <header class="topbar">
+    <div class="logo"><span class="hawkis">HAWKIS</span> <span class="narsts">NARSTS</span> SHOPWAY</div>
+    <button class="dots-btn" id="openDrawer" type="button" aria-label="Меню">
+      <i></i><i></i><i></i>
+    </button>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div>
+      <div class="drawer-top">
+        <span class="logo"><span class="hawkis">H</span><span class="narsts">N</span></span>
+        <button class="drawer-close" id="closeDrawer" type="button" aria-label="Закрыть">&times;</button>
+      </div>
+      <nav class="drawer-nav" id="drawerNav">
+        <button type="button" data-target="sec-brawl" class="active">Brawl Stars</button>
+        <button type="button" data-target="sec-roblox">Roblox</button>
+        <button type="button" data-target="sec-tiktok">Tik Tok</button>
+        <button type="button" data-target="sec-standoff">Standoff 2</button>
+        <button type="button" data-target="sec-amongus">Among Us</button>
+        <button type="button" data-target="sec-telegram">Telegram</button>
+        <button type="button" data-target="sec-fcmobile">FC Mobile</button>
+        <button type="button" data-target="sec-chatgpt">Chat GPT</button>
+        <button type="button" data-target="sec-steam">Steam</button>
+        <button type="button" data-target="sec-about">О Нас</button>
+      </nav>
+    </div>
+    <div class="drawer-support">
+      Нужна поддержка? Тебе сюда! ТГ:<a href="https://t.me/IsoevichIsov" target="_blank" rel="noopener">@IsoevichIsov</a>
+    </div>
+  </aside>
+
+  <main class="wrap">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="поиск" autocomplete="off" aria-label="Поиск игры или предложения">
+      <button class="filter-lines-btn" id="openFilterPanel" type="button" aria-label="Сортировка и фильтры" title="Сортировка по цене и выбор игр">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="search-clear" id="searchClear" type="button">Сброс</button>
+    </div>
+
+    <section class="filter-panel" id="filterPanel">
+      <div class="filter-grid">
+        <div>
+          <label class="filter-label" for="minPrice">От (₽)</label>
+          <input id="minPrice" type="number" min="0" placeholder="От цена">
+        </div>
+        <div>
+          <label class="filter-label" for="maxPrice">До (₽)</label>
+          <input id="maxPrice" type="number" min="0" placeholder="До цена">
+        </div>
+      </div>
+      <div class="filter-label">Игры и сервисы (отметь нужные галочкой):</div>
+      <div class="checks-wrap" id="gameChecks"></div>
+      <div class="filter-actions">
+        <button class="btn-all" id="showAllBtn" type="button">Все</button>
+        <button class="btn-sort" id="sortAscBtn" type="button">Цена: от дешёвых</button>
+        <button class="btn-sort" id="sortDescBtn" type="button">Цена: от дорогих</button>
+        <button class="btn-sort" id="sortResetBtn" type="button">Обычный порядок</button>
+      </div>
+    </section>
+
+    <section class="search-results" id="searchResults" aria-live="polite">
+      <div class="search-meta" id="searchCount">Найдено: 0</div>
+      <div class="search-hits" id="searchHits"></div>
+    </section>
+
+    <!-- Главное меню: 4 горизонтальных ряда товаров с прокруткой -->
+    <section class="hero-box">
+      <p class="hero-lead">
+        Сайт для доната, основанная <span class="h-accent">Hawkis</span> &amp; <span class="n-accent">Narsts</span>!
+        Скидки и акции, забирай сейчас!
+      </p>
+      <div class="rows-stack" id="heroRows"></div>
+    </section>
+
+    <section class="game-section" id="sec-brawl" data-theme="brawl" data-game-key="brawl">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Brawl Stars — Гемы</h2></div>
+        <span class="section-count" id="gemsCount"></span>
+      </div>
+      <div class="grid" id="gemsGrid"></div>
+
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Brawl Stars — Пропуски</h2></div>
+        <span class="section-count" id="passesCount"></span>
+      </div>
+      <div class="grid" id="passesGrid"></div>
+
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Brawl Stars — Скины и наборы</h2></div>
+        <span class="section-count" id="skinsCount"></span>
+      </div>
+      <div class="grid" id="skinsGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-roblox" data-theme="roblox" data-game-key="roblox">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Roblox</h2></div>
+        <span class="section-count" id="robloxCount"></span>
+      </div>
+      <div class="section-banner">
+        <img src="images (52).jpeg" alt="Robux" loading="lazy">
+        <div>
+          <div class="section-banner-title">ROBUX PACKS</div>
+          <div class="section-banner-sub">Пополнение баланса от 40 до 10,000 Robux</div>
+        </div>
+      </div>
+      <div class="grid" id="robloxGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-tiktok" data-theme="tiktok" data-game-key="tiktok">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Tik Tok</h2></div>
+        <span class="section-count" id="tiktokCount"></span>
+      </div>
+      <div class="section-banner">
+        <img src="images (57).jpeg" alt="TikTok Coins" loading="lazy">
+        <div>
+          <div class="section-banner-title">TIKTOK COINS</div>
+          <div class="section-banner-sub">Монеты от 10🪙 до 210🪙</div>
+        </div>
+      </div>
+      <div class="grid" id="tiktokGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-standoff" data-theme="standoff" data-game-key="standoff">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Standoff 2</h2></div>
+        <span class="section-count" id="so2Count"></span>
+      </div>
+      <div class="grid" id="so2Grid"></div>
+    </section>
+
+    <section class="game-section" id="sec-amongus" data-theme="amongus" data-game-key="amongus">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Among Us — STAR BUNDLE⭐️</h2></div>
+        <span class="section-count" id="amongCount"></span>
+      </div>
+      <div class="grid" id="amongGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-telegram" data-theme="telegram" data-game-key="telegram">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Telegram — Звёзды</h2></div>
+        <span class="section-count" id="tgStarsCount"></span>
+      </div>
+      <div class="grid" id="tgStarsGrid"></div>
+
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Telegram Premium, YouTube &amp; Spotify</h2></div>
+        <span class="section-count" id="tgPremiumCount"></span>
+      </div>
+      <div class="grid" id="tgPremiumGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-fcmobile" data-theme="fcmobile" data-game-key="fcmobile">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">FC Mobile</h2></div>
+        <span class="section-count" id="fcCount"></span>
+      </div>
+      <div class="grid" id="fcGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-chatgpt" data-theme="chatgpt" data-game-key="chatgpt">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <img class="section-icon" src="images (60).jpeg" alt="ChatGPT" loading="lazy">
+          <h2 class="section-title">Chat GPT</h2>
+        </div>
+        <span class="section-count">3 тарифа</span>
+      </div>
+      <div class="gpt-grid" id="gptGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-steam" data-theme="steam" data-game-key="steam">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">Steam</h2></div>
+        <span class="section-count" id="steamCount"></span>
+      </div>
+      <div class="section-banner">
+        <img src="images (58).jpeg" alt="Steam" loading="lazy">
+        <img src="images (59).jpeg" alt="Steam Promo" loading="lazy">
+        <div>
+          <div class="section-banner-title">Пополнение Steam от 1000₽ до 50000₽</div>
+          <div class="section-banner-sub">Быстрое пополнение аккаунта в рублях</div>
+        </div>
+      </div>
+      <div class="grid" id="steamGrid"></div>
+    </section>
+
+    <section class="game-section" id="sec-about" data-theme="brawl" data-game-key="about">
+      <div class="section-head">
+        <div class="section-title-wrap"><h2 class="section-title">О Нас</h2></div>
+        <span class="section-count">SHOPWAY</span>
+      </div>
+      <div class="about-card">
+        HAWKIS NARSTS SHOPWAY — витрина доната и внутриигровых товаров от Hawkis &amp; Narsts.
+        Выбирай нужную позицию, нажимай «Купить» и переходи в Telegram с готовым текстом заявки.
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="buyModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Закрыть">&times;</button>
+      <h2>ХОЧЕШЬ КУПИТЬ? ЖМИ СЮДА!</h2>
+      <div class="tg-row" id="orderLinks"></div>
+      <div class="msg-box" id="orderText"></div>
+      <button class="btn-copy" id="copyOrder" type="button">Скопировать сообщение</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    MADE BY ISOEVICH<br>
+    SITE FOR DONATE<br>
+    HAWKIS &amp; NARSTS
+  </footer>
+
+  <script>
+    const SELLERS = [
+      { user: 'hawkoff638', label: 'Написать @hawkoff638 с текстом' },
+      { user: 'narsts', label: 'Написать @narsts с текстом' }
+    ];
+
+    const GAME_META = [
+      { key: 'brawl', label: 'Brawl Stars' },
+      { key: 'roblox', label: 'Roblox' },
+      { key: 'tiktok', label: 'Tik Tok' },
+      { key: 'standoff', label: 'Standoff 2' },
+      { key: 'amongus', label: 'Among Us' },
+      { key: 'telegram', label: 'Telegram / YT / Spotify' },
+      { key: 'fcmobile', label: 'FC Mobile' },
+      { key: 'chatgpt', label: 'Chat GPT' },
+      { key: 'steam', label: 'Steam' }
+    ];
+
+    const THEME_ACCENTS = {
+      brawl: { accent: '#39ff14', text: '#0b140c' },
+      roblox: { accent: '#0284c7', text: '#ffffff' },
+      tiktok: { accent: '#ff2a55', text: '#ffffff' },
+      standoff: { accent: '#facc15', text: '#141206' },
+      amongus: { accent: '#38bdf8', text: '#06131a' },
+      telegram: { accent: '#0e74c8', text: '#ffffff' },
+      fcmobile: { accent: '#16a34a', text: '#ffffff' },
+      chatgpt: { accent: '#10b981', text: '#051410' },
+      steam: { accent: '#38bdf8', text: '#06131e' }
+    };
+
+    const GEMS = [
+      { img: 'IMG_20261221_180930_229.jpg', name: '30 GEMS', now: '229₽', old: '320₽' },
+      { img: 'IMG_20261221_180930_627.jpg', name: '80 GEMS', now: '549₽', old: '700₽' },
+      { img: 'IMG_20261221_180930_577.jpg', name: '170 GEMS', now: '999₽', old: '1300₽' },
+      { img: 'IMG_20261221_180930_059.jpg', name: '360 GEMS', now: '1899₽', old: '2200₽' },
+      { img: 'IMG_20261221_180930_718.jpg', name: '950 GEMS', now: '4999₽', old: '5999₽' },
+      { img: 'IMG_20261221_180930_883.jpg', name: '2000 GEMS', now: '10,099₽', old: '13,599₽' }
+    ];
+
+    const PASSES = [
+      { img: 'IMG_20261221_180929_957.jpg', name: 'BRAWL PASS', now: '1049₽', old: '1150₽' },
+      { img: 'IMG_20261221_180930_069.jpg', name: 'BRAWL PASS PLUS', now: '1450₽', old: '1700₽' },
+      { img: 'IMG_20261221_180930_227.jpg', name: 'PRO PASS', now: '2650₽', old: '3000₽' }
+    ];
+
+    const SKINS = [
+      { img: 'Screenshot_20261221_200618_Brawl Stars.jpg', name: 'НАБОР СКИНОВ', now: '2999₽', old: '5500₽' },
+      { img: 'Screenshot_20261221_200712_Brawl Stars.jpg', name: 'СКИН СТАРР НОВА', now: '1999₽', old: '2199₽' },
+      { img: 'Screenshot_20261221_200735_Brawl Stars.jpg', name: 'СКИН БОЛТ', now: '1699₽', old: '1999₽' },
+      { img: 'Screenshot_20261221_200750_Brawl Stars.jpg', name: 'СКИН ДЖЕССИ', now: '1699₽', old: '1999₽' },
+      { img: 'b1d89739-a72e-4f63-9026-2d74a02bf378.webp', name: 'НАБОР КИБЕРСПОРТИВНОЙ КОМАНДЫ', badge: 'СПРЕЙ, ИКОНКА, СТИКЕР', now: '419₽', old: '499₽' }
+    ];
+
+    const SO2 = [
+      { img: 'Screenshot_20261221_222314_Chrome.jpg', name: '100 ГОЛДЫ', now: '150₽', old: '199₽' },
+      { img: 'Screenshot_20261221_222327_Chrome.jpg', name: '500 ГОЛДЫ', now: '600₽', old: '799₽' },
+      { img: 'Screenshot_20261221_222342_Chrome.jpg', name: '1000 ГОЛДЫ', now: '999₽', old: '1099₽' },
+      { img: 'Screenshot_20261221_222355_Chrome.jpg', name: '3000 ГОЛДЫ', now: '2299₽', old: '2599₽' },
+      {
+        img: 'images (50).jpeg',
+        name: 'GOLD PASS',
+        variants: [
+          { label: 'Голд пасс без уровней', price: '900₽' },
+          { label: 'Голд пасс с уровнями', price: '1500₽' },
+          { label: '1ур', price: '139₽' },
+          { label: '10ур', price: '759₽' },
+          { label: '20ур', price: '1499₽' },
+          { label: '45ур', price: '2559₽' }
+        ]
+      },
+      {
+        img: 'Mobile_Bannerx.webp',
+        name: 'DICE SET',
+        variants: [
+          { label: '200', price: '3999₽' },
+          { label: '115', price: '2699₽' },
+          { label: '30', price: '949₽' },
+          { label: '10', price: '359₽' }
+        ]
+      }
+    ];
+
+    const ROBLOX = [
+      { img: 'images (52).jpeg', name: '10,000 Robux', now: '11,39K₽', old: '12,39K₽' },
+      { img: 'images (52).jpeg', name: '4,500 Robux', now: '5,600₽', old: '6,100₽' },
+      { img: 'images (52).jpeg', name: '1,700 Robux', now: '2 150₽', old: '2599₽' },
+      { img: 'images (52).jpeg', name: '800 Robux', now: '1 080₽', old: '1599₽' },
+      { img: 'images (52).jpeg', name: '400 Robux', now: '539₽', old: '599₽' },
+      { img: 'images (52).jpeg', name: '80 Robux', now: '119₽', old: '199₽' },
+      { img: 'images (52).jpeg', name: '40 Robux', now: '79₽', old: '99₽' }
+    ];
+
+    const AMONG_US = [
+      { img: 'images (56).jpeg', name: '20⭐️', now: '199₽', old: '249₽' },
+      { img: 'EGS_30Stars_Innersloth_AddOn_S2_1200x1600-46a4b46d5f0fdcffc32d0d9fc673393e.jpeg', name: '30⭐️', now: '259₽', old: '319₽' },
+      { img: 'images (55).jpeg', name: '50⭐️', now: '459₽', old: '549₽' },
+      { img: 'images (53).jpeg', name: '110⭐️', now: '899₽', old: '1099₽' },
+      { img: 'images (54).jpeg', name: '300⭐️', now: '2099₽', old: '2499₽' }
+    ];
+
+    const FC_MOBILE = [
+      { img: 'Screenshot_20261222_004137_Chrome.jpg', name: 'ЗВЕЗДНЫЙ АБОНЕМЕНТ', now: '1099₽', old: '1199₽' },
+      { img: 'Screenshot_20261222_004330_Chrome.jpg', name: '100 FC Points', now: '199₽', old: '249₽' },
+      { img: 'Screenshot_20261222_004343_Chrome.jpg', name: '520 FC Points', now: '559₽', old: '649₽' },
+      { img: 'Screenshot_20261222_004355_Chrome.jpg', name: '1070 FC Points', now: '1099₽', old: '1299₽' },
+      { img: 'Screenshot_20261222_004404_Chrome.jpg', name: '2200 FC Points', now: '2199₽', old: '2599₽' },
+      { img: 'Screenshot_20261222_004418_Chrome.jpg', name: '24,500 FC Points', now: '21999₽', old: '24999₽' }
+    ];
+
+    const TG_STARS_CARDS = [
+      ['100⭐️', '199₽', '249₽'], ['150⭐️', '299₽', '369₽'], ['250⭐️', '499₽', '599₽'],
+      ['350⭐️', '659₽', '799₽'], ['500⭐️', '959₽', '1149₽'], ['750⭐️', '1399₽', '1649₽'],
+      ['1000⭐️', '1859₽', '2199₽'], ['1500⭐️', '2699₽', '3199₽'], ['2500⭐️', '4399₽', '5199₽'],
+      ['5000⭐️', '8599₽', '9999₽'], ['10000⭐️', '17099₽', '19999₽']
+    ].map(([label, now, old]) => ({
+      img: 'images (61).jpeg',
+      name: `Звёзды ${label}`,
+      now,
+      old,
+      offer: `Telegram Звёзды ${label} ${now}`,
+      game: 'Telegram'
+    }));
+
+    const TG_PREMIUM_CARDS = [
+      { img: 'images (62).jpeg', name: 'Премиум 1мес', now: '259₽', old: '319₽', offer: 'Telegram Премиум 1мес 259₽', game: 'Telegram' },
+      { img: 'images (62).jpeg', name: 'Премиум 3мес', now: '1199₽', old: '1399₽', offer: 'Telegram Премиум 3мес 1199₽', game: 'Telegram' },
+      { img: 'images (62).jpeg', name: 'Премиум 6мес', now: '1499₽', old: '1799₽', offer: 'Telegram Премиум 6мес 1499₽', game: 'Telegram' },
+      { img: 'images (62).jpeg', name: 'Премиум 12мес', now: '2739₽', old: '3199₽', offer: 'Telegram Премиум 12мес 2739₽', game: 'Telegram' },
+      { img: 'images (62).jpeg', name: 'Премиум 24мес', now: '3299₽', old: '3899₽', offer: 'Telegram Премиум 24мес 3299₽', game: 'Telegram' },
+      { img: 'images (6).png', name: 'Youtube Premium', now: '319₽', old: '399₽', offer: 'YouTube Premium 319₽', game: 'YouTube' },
+      { img: 'images (5).png', name: 'Spotify Premium', now: '259₽', old: '329₽', offer: 'Spotify Premium 259₽', game: 'Spotify' },
+      { img: 'images (5).png', name: 'Spotify для двоих', now: '599₽', old: '699₽', offer: 'Spotify для двоих 599₽', game: 'Spotify' },
+      { img: 'images (5).png', name: 'Spotify для семьи', now: '679₽', old: '799₽', offer: 'Spotify для семьи 679₽', game: 'Spotify' }
+    ];
+
+    const TIKTOK_CARDS = [
+      ['10🪙', '19₽', '29₽'], ['20🪙', '29₽', '39₽'], ['30🪙', '49₽', '65₽'],
+      ['50🪙', '79₽', '99₽'], ['70🪙', '99₽', '129₽'], ['139🪙', '199₽', '249₽'],
+      ['210🪙', '299₽', '369₽']
+    ].map(([label, now, old]) => ({
+      img: 'images (57).jpeg',
+      name: `Монеты ${label}`,
+      now,
+      old,
+      offer: `TikTok ${label} ${now}`,
+      game: 'Tik Tok'
+    }));
+
+    const GPT_PLANS = [
+      {
+        title: 'Тариф GO',
+        priceText: 'Тариф GO - 699₽/Месяц',
+        priceNum: 699,
+        offer: 'ChatGPT Тариф GO 699₽/Месяц',
+        features: [
+          'Больше сообщений с использованием инструментов',
+          'Больше загрузок файлов',
+          'Можно создавать больше изображений',
+          'Больше голосовых разговоров',
+          'ChatGPT дольше помнит информацию'
+        ]
+      },
+      {
+        title: 'Тариф PLUS',
+        priceText: 'Тариф PLUS - 1899₽/Месяц',
+        priceNum: 1899,
+        offer: 'ChatGPT Тариф PLUS 1899₽/Месяц',
+        features: [
+          'Продвинутые модели для рассуждений, включая GPT-6.3',
+          'Dots — ваши помощники, которые сами проявляют инициативу',
+          'Больше сообщений и загрузок файлов',
+          'Создание более сложных и точных изображений',
+          'Расширенный доступ к глубокому исследованию',
+          'Больше памяти и расширенный контекст',
+          'Больше проектов и запланированных задач',
+          'Расширенный доступ к Codex на компьютере, в браузере и на мобильных устройствах',
+          'Выполнение действий агентом в приложениях и с файлами',
+          'Голосовой режим с видео в реальном времени'
+        ]
+      },
+      {
+        title: 'Тариф PRO',
+        priceText: 'Тариф PRO - 9899₽/Месяц',
+        priceNum: 9899,
+        offer: 'ChatGPT Тариф PRO 9899₽/Месяц',
+        features: [
+          '3 варианта объемов использования на выбор',
+          'Более высокие недельные лимиты, чем в Plus',
+          'Наша самая мощная передовая модель Pro',
+          'Более длительные сеансы работы в ChatGPT и Codex',
+          'Помощники dots могут взять на себя больше задач',
+          'Ускоренное создание изображений',
+          'Максимальный доступ к глубокому исследованию',
+          'Максимальный объём памяти и контекста',
+          'Ранний доступ к новым инструментам и моделям',
+          'Skydive для работы за компьютером со скоростью мысли'
+        ]
+      }
+    ];
+
+    const STEAM_PACKS = [
+      1000, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 40000, 50000
+    ].map((rub, idx) => ({
+      img: idx % 2 === 0 ? 'images (58).jpeg' : 'images (59).jpeg',
+      name: `Steam пополнение ${rub}₽`,
+      now: `${rub}₽`,
+      old: `${Math.round(rub * 1.12)}₽`
+    }));
+
+    const SEARCH_INDEX = [];
+    const SHOWCASE_POOL = [];
+
+    function parsePrice(str) {
+      const clean = String(str).replace(/\s+/g, '').replace(/₽/g, '').replace(/,/g, '.');
+      if (/k$/i.test(clean)) return Number(clean.slice(0, -1)) * 1000;
+      return Number(clean) || 0;
+    }
+
+    function registerItem({ game, sectionId, title, priceText, priceNum, offer, img }) {
+      const entry = { game, sectionId, title, priceText, priceNum, offer, img, hay: `${game} ${title} ${priceText}`.toLowerCase() };
+      SEARCH_INDEX.push(entry);
+      SHOWCASE_POOL.push(entry);
+    }
+
+    function renderCards(list, gridId, countId, gameLabel, sectionId, offerPrefix = '') {
+      const root = document.getElementById(gridId);
+      const countEl = document.getElementById(countId);
+      if (countEl) countEl.textContent = `${list.length} поз.`;
+
+      list.forEach((item, idx) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.dataset.order = String(idx);
+
+        if (item.variants) {
+          const minV = Math.min(...item.variants.map((v) => parsePrice(v.price)));
+          card.dataset.price = String(minV);
+          card.innerHTML = `
+            <img src="${item.img}" alt="${item.name}" loading="lazy">
+            <div class="card-name">${item.name}</div>
+            <button class="variants-toggle" type="button">
+              <span>Варианты (${item.variants.length})</span>
+              <span class="arrow">Развернуть</span>
+            </button>
+            <div class="variants-list"></div>
+          `;
+          const toggle = card.querySelector('.variants-toggle');
+          const listEl = card.querySelector('.variants-list');
+          const arrow = card.querySelector('.arrow');
+
+          item.variants.forEach((v) => {
+            const offer = `${offerPrefix ? offerPrefix + ' ' : ''}${item.name} — ${v.label} ${v.price}`;
+            registerItem({
+              game: gameLabel, sectionId, title: `${item.name} — ${v.label}`,
+              priceText: v.price, priceNum: parsePrice(v.price), offer, img: item.img
+            });
+            const row = document.createElement('div');
+            row.className = 'variant-item';
+            row.innerHTML = `
+              <span>${v.label}</span>
+              <div class="tg-row-right">
+                <span class="variant-price">${v.price}</span>
+                <button class="variant-pick" type="button">Купить</button>
+              </div>
+            `;
+            row.querySelector('.variant-pick').addEventListener('click', () => openOrder(offer));
+            listEl.appendChild(row);
+          });
+
+          toggle.addEventListener('click', () => {
+            const open = listEl.classList.toggle('open');
+            arrow.textContent = open ? 'Свернуть' : 'Развернуть';
+          });
+        } else {
+          const nowNum = parsePrice(item.now);
+          const oldNum = parsePrice(item.old);
+          const pct = oldNum > nowNum ? Math.round(((oldNum - nowNum) / oldNum) * 100) : 0;
+          const offer = item.offer || `${offerPrefix ? offerPrefix + ' ' : ''}${item.name} ${item.now}`;
+          card.dataset.price = String(nowNum);
+
+          registerItem({
+            game: item.game || gameLabel, sectionId, title: item.name,
+            priceText: item.now, priceNum: nowNum, offer, img: item.img
+          });
+
+          card.innerHTML = `
+            ${pct > 0 ? `<span class="sale-badge">-${pct}%</span>` : ''}
+            <img src="${item.img}" alt="${item.name}" loading="lazy">
+            <div class="card-name">${item.name}</div>
+            ${item.badge ? `<div class="meta-row"><span class="tag-violet">${item.badge}</span></div>` : ''}
+            <div class="price">
+              <span class="now">${item.now}</span>
+              <span class="old">${item.old}</span>
+            </div>
+            <button class="btn-buy" type="button">Купить</button>
+          `;
+          card.querySelector('.btn-buy').addEventListener('click', () => openOrder(offer));
+        }
+        root.appendChild(card);
+      });
+    }
+
+    function renderGptPlans() {
+      const root = document.getElementById('gptGrid');
+      GPT_PLANS.forEach((plan, idx) => {
+        registerItem({
+          game: 'Chat GPT', sectionId: 'sec-chatgpt', title: plan.title,
+          priceText: `${plan.priceNum}₽/мес`, priceNum: plan.priceNum, offer: plan.offer, img: 'images (60).jpeg'
+        });
+        const card = document.createElement('article');
+        card.className = 'gpt-card';
+        card.dataset.price = String(plan.priceNum);
+        card.dataset.order = String(idx);
+        card.innerHTML = `
+          <div class="gpt-head">
+            <img src="images (60).jpeg" alt="ChatGPT" loading="lazy">
+            <div>
+              <div class="card-name">${plan.title}</div>
+              <div class="gpt-price">${plan.priceText}</div>
+            </div>
+          </div>
+          <button class="variants-toggle" type="button">
+            <span>Что входит (${plan.features.length})</span>
+            <span class="arrow">Развернуть</span>
+          </button>
+          <ul class="gpt-features">${plan.features.map((f) => `<li>${f}</li>`).join('')}</ul>
+          <button class="btn-buy" type="button">Купить</button>
+        `;
+        const toggle = card.querySelector('.variants-toggle');
+        const list = card.querySelector('.gpt-features');
+        const arrow = card.querySelector('.arrow');
+        toggle.addEventListener('click', () => {
+          const open = list.classList.toggle('open');
+          arrow.textContent = open ? 'Свернуть' : 'Развернуть';
+        });
+        card.querySelector('.btn-buy').addEventListener('click', () => openOrder(plan.offer));
+        root.appendChild(card);
+      });
+    }
+
+    renderCards(GEMS, 'gemsGrid', 'gemsCount', 'Brawl Stars', 'sec-brawl');
+    renderCards(PASSES, 'passesGrid', 'passesCount', 'Brawl Stars', 'sec-brawl');
+    renderCards(SKINS, 'skinsGrid', 'skinsCount', 'Brawl Stars', 'sec-brawl');
+    renderCards(ROBLOX, 'robloxGrid', 'robloxCount', 'Roblox', 'sec-roblox', 'Roblox');
+    renderCards(TIKTOK_CARDS, 'tiktokGrid', 'tiktokCount', 'Tik Tok', 'sec-tiktok');
+    renderCards(SO2, 'so2Grid', 'so2Count', 'Standoff 2', 'sec-standoff', 'Standoff 2');
+    renderCards(AMONG_US, 'amongGrid', 'amongCount', 'Among Us', 'sec-amongus', 'Among Us STAR BUNDLE');
+    renderCards(TG_STARS_CARDS, 'tgStarsGrid', 'tgStarsCount', 'Telegram', 'sec-telegram');
+    renderCards(TG_PREMIUM_CARDS, 'tgPremiumGrid', 'tgPremiumCount', 'Telegram', 'sec-telegram');
+    renderCards(FC_MOBILE, 'fcGrid', 'fcCount', 'FC Mobile', 'sec-fcmobile', 'FC Mobile');
+    renderGptPlans();
+    renderCards(STEAM_PACKS, 'steamGrid', 'steamCount', 'Steam', 'sec-steam');
+
+    // 4 горизонтальных ряда в главном меню
+    const heroRows = document.getElementById('heroRows');
+    const ROW_LABELS = [
+      'Ряд 1 — Топ донат и гемы',
+      'Ряд 2 — Пропуски, голда и Robux',
+      'Ряд 3 — Telegram, TikTok и подписки',
+      'Ряд 4 — Steam, ChatGPT и наборы'
+    ];
+    for (let r = 0; r < 4; r++) {
+      const slice = SHOWCASE_POOL.filter((_, i) => i % 4 === r);
+      const block = document.createElement('div');
+      block.className = 'row-block';
+      block.innerHTML = `
+        <div class="row-head">
+          <span class="row-label">${ROW_LABELS[r]}</span>
+          <div class="row-controls">
+            <button class="row-btn prev" type="button" aria-label="Назад">&#8249;</button>
+            <button class="row-btn next" type="button" aria-label="Вперёд">&#8250;</button>
+          </div>
+        </div>
+        <div class="row-track"></div>
+      `;
+      const track = block.querySelector('.row-track');
+      slice.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'row-card';
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.title}" loading="lazy">
+          <div class="row-card-game">${item.game}</div>
+          <div class="row-card-name">${item.title}</div>
+          <div class="row-card-price">${item.priceText}</div>
+          <button class="variant-pick" type="button">Купить</button>
+        `;
+        card.querySelector('.variant-pick').addEventListener('click', () => openOrder(item.offer));
+        track.appendChild(card);
+      });
+      block.querySelector('.prev').addEventListener('click', () => track.scrollBy({ left: -220, behavior: 'smooth' }));
+      block.querySelector('.next').addEventListener('click', () => track.scrollBy({ left: 220, behavior: 'smooth' }));
+      heroRows.appendChild(block);
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('preloader').classList.add('done'), 1200);
+    });
+
+    const snow = document.getElementById('snow');
+    for (let i = 0; i < 36; i++) {
+      const f = document.createElement('i');
+      const size = 2.5 + Math.random() * 5.5;
+      f.className = 'flake';
+      f.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;opacity:${0.2 + Math.random() * 0.45};animation-duration:${5.5 + Math.random() * 7.5}s;animation-delay:${-Math.random() * 10}s`;
+      snow.appendChild(f);
+    }
+
+    const sections = [...document.querySelectorAll('.game-section')];
+    const bgLayers = [...document.querySelectorAll('.bg-layer')];
+    const spaceStars = document.getElementById('spaceStars');
+    const tiktokBeam = document.getElementById('tiktokBeam');
+    const navButtons = [...document.querySelectorAll('#drawerNav button')];
+
+    let rafId = null;
+    function updateScrollBlend() {
+      rafId = null;
+      const anchor = window.scrollY + window.innerHeight * 0.42;
+      const weights = {};
+      Object.keys(THEME_ACCENTS).forEach((k) => { weights[k] = 0; });
+
+      sections.forEach((sec) => {
+        if (sec.classList.contains('hidden-by-filter')) return;
+        const theme = sec.dataset.theme;
+        const h = Math.max(sec.offsetHeight, 1);
+        const center = sec.offsetTop + h * 0.5;
+        const radius = Math.max(h * 0.72, 420);
+        const w = Math.max(0, 1 - Math.abs(anchor - center) / radius);
+        weights[theme] += w * w;
+      });
+
+      let sum = Object.values(weights).reduce((a, b) => a + b, 0);
+      if (sum <= 0.0001) { weights.brawl = 1; sum = 1; }
+
+      let topTheme = 'brawl';
+      let topWeight = -1;
+      bgLayers.forEach((layer) => {
+        const t = layer.dataset.theme;
+        const alpha = (weights[t] || 0) / sum;
+        layer.style.opacity = alpha.toFixed(3);
+        if (alpha > topWeight) { topWeight = alpha; topTheme = t; }
+      });
+
+      spaceStars.style.opacity = (((weights.amongus || 0) / sum) * 0.92).toFixed(3);
+      tiktokBeam.style.opacity = (((weights.tiktok || 0) / sum) * 0.68).toFixed(3);
+
+      const palette = THEME_ACCENTS[topTheme] || THEME_ACCENTS.brawl;
+      document.documentElement.style.setProperty('--accent', palette.accent);
+      document.documentElement.style.setProperty('--accent-text', palette.text);
+
+      const visibleSec = sections.find((s) => !s.classList.contains('hidden-by-filter') && anchor >= s.offsetTop - 120 && anchor <= s.offsetTop + s.offsetHeight + 80);
+      if (visibleSec) navButtons.forEach((b) => b.classList.toggle('active', b.dataset.target === visibleSec.id));
+    }
+
+    window.addEventListener('scroll', () => { if (!rafId) rafId = requestAnimationFrame(updateScrollBlend); }, { passive: true });
+    window.addEventListener('resize', updateScrollBlend);
+    updateScrollBlend();
+
+    const filterPanel = document.getElementById('filterPanel');
+    const gameChecksWrap = document.getElementById('gameChecks');
+    const minPriceInput = document.getElementById('minPrice');
+    const maxPriceInput = document.getElementById('maxPrice');
+    let sortMode = 'default';
+
+    GAME_META.forEach((g) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'game-check';
+      lbl.innerHTML = `<input type="checkbox" value="${g.key}" checked><span>${g.label}</span>`;
+      lbl.querySelector('input').addEventListener('change', applyFiltersAndSort);
+      gameChecksWrap.appendChild(lbl);
+    });
+
+    document.getElementById('openFilterPanel').addEventListener('click', () => filterPanel.classList.toggle('open'));
+
+    function sortContainer(containerId, mode) {
+      const root = document.getElementById(containerId);
+      if (!root) return;
+      const items = [...root.children];
+      items.sort((a, b) => {
+        if (mode === 'default') return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+        const pa = Number(a.dataset.price || 0);
+        const pb = Number(b.dataset.price || 0);
+        return mode === 'asc' ? pa - pb : pb - pa;
+      });
+      items.forEach((el) => root.appendChild(el));
+    }
+
+    function applyFiltersAndSort() {
+      const checked = new Set([...gameChecksWrap.querySelectorAll('input:checked')].map((i) => i.value));
+      const minP = minPriceInput.value === '' ? 0 : Number(minPriceInput.value);
+      const maxP = maxPriceInput.value === '' ? Infinity : Number(maxPriceInput.value);
+
+      ['gemsGrid', 'passesGrid', 'skinsGrid', 'so2Grid', 'robloxGrid', 'amongGrid', 'fcGrid', 'gptGrid', 'steamGrid', 'tgStarsGrid', 'tgPremiumGrid', 'tiktokGrid']
+        .forEach((id) => sortContainer(id, sortMode));
+
+      sections.forEach((sec) => {
+        const key = sec.dataset.gameKey;
+        if (key === 'about') { sec.classList.remove('hidden-by-filter'); return; }
+        const gameAllowed = checked.size === 0 || checked.has(key);
+        sec.classList.toggle('hidden-by-filter', !gameAllowed);
+        if (!gameAllowed) return;
+
+        sec.querySelectorAll('.card, .gpt-card').forEach((item) => {
+          const p = Number(item.dataset.price || 0);
+          item.classList.toggle('hidden-by-filter', !(p >= minP && p <= maxP));
+        });
+      });
+
+      updateScrollBlend();
+    }
+
+    minPriceInput.addEventListener('input', applyFiltersAndSort);
+    maxPriceInput.addEventListener('input', applyFiltersAndSort);
+
+    document.getElementById('showAllBtn').addEventListener('click', () => {
+      gameChecksWrap.querySelectorAll('input').forEach((i) => { i.checked = true; });
+      minPriceInput.value = '';
+      maxPriceInput.value = '';
+      sortMode = 'default';
+      applyFiltersAndSort();
+    });
+    document.getElementById('sortAscBtn').addEventListener('click', () => { sortMode = 'asc'; applyFiltersAndSort(); });
+    document.getElementById('sortDescBtn').addEventListener('click', () => { sortMode = 'desc'; applyFiltersAndSort(); });
+    document.getElementById('sortResetBtn').addEventListener('click', () => { sortMode = 'default'; applyFiltersAndSort(); });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchResults = document.getElementById('searchResults');
+    const searchCount = document.getElementById('searchCount');
+    const searchHits = document.getElementById('searchHits');
+
+    function runSearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      searchClear.classList.toggle('visible', q.length > 0);
+      if (!q) { searchResults.classList.remove('open'); searchHits.innerHTML = ''; return; }
+
+      const terms = q.split(/\s+/);
+      const matches = SEARCH_INDEX.filter((e) => terms.every((t) => e.hay.includes(t)));
+      searchCount.textContent = `Найдено: ${matches.length}`;
+      searchResults.classList.add('open');
+
+      if (!matches.length) {
+        searchHits.innerHTML = '<div class="search-hit"><span>Ничего не найдено по запросу</span></div>';
+        return;
+      }
+
+      searchHits.innerHTML = matches.slice(0, 24).map((m, idx) => `
+        <div class="search-hit">
+          <div class="search-hit-left">
+            <img class="search-hit-img" src="${m.img}" alt="${m.title}" loading="lazy">
+            <div>
+              <div class="search-hit-game">${m.game}</div>
+              <div class="search-hit-title">${m.title}</div>
+            </div>
+          </div>
+          <div class="search-hit-actions">
+            <span class="search-hit-price">${m.priceText}</span>
+            <button class="variant-pick" type="button" data-idx="${idx}">Купить</button>
+          </div>
+        </div>
+      `).join('');
+
+      searchHits.querySelectorAll('.variant-pick').forEach((btn) => {
+        btn.addEventListener('click', () => openOrder(matches[Number(btn.dataset.idx)].offer));
+      });
+    }
+
+    searchInput.addEventListener('input', runSearch);
+    searchClear.addEventListener('click', () => { searchInput.value = ''; runSearch(); searchInput.focus(); });
+
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('backdrop');
+    const setDrawer = (open) => {
+      drawer.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      drawer.setAttribute('aria-hidden', String(!open));
+    };
+    document.getElementById('openDrawer').addEventListener('click', () => setDrawer(true));
+    document.getElementById('closeDrawer').addEventListener('click', () => setDrawer(false));
+    backdrop.addEventListener('click', () => setDrawer(false));
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.target);
+        setDrawer(false);
+        if (target) {
+          target.classList.remove('hidden-by-filter');
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    const modal = document.getElementById('buyModal');
+    const orderText = document.getElementById('orderText');
+    const orderLinks = document.getElementById('orderLinks');
+    const copyBtn = document.getElementById('copyOrder');
+
+    function openOrder(offer) {
+      const msg = `Здраствуйте! Я пришел вам по такому предложению: ${offer} могу ли яего приобрести?`;
+      const encoded = encodeURIComponent(msg);
+      orderText.textContent = msg;
+      copyBtn.textContent = 'Скопировать сообщение';
+      orderLinks.innerHTML = SELLERS.map((s) => (
+        `<a href="https://t.me/${s.user}?text=${encoded}" target="_blank" rel="noopener">${s.label}</a>`
+      )).join('');
+      modal.classList.add('open');
+    }
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(orderText.textContent); copyBtn.textContent = 'Скопировано'; }
+      catch { copyBtn.textContent = 'Выдели текст вручную'; }
+    });
+  </script>
+</body>
+</html>
