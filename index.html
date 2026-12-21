@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HAWKIS NARSTS SHOPWAY</title>
+  <style>
+    :root {
+      --green: #39ff14;
+      --yellow: #ffee00;
+      --bg-dark: #0b0b0d;
+      --card: rgba(12, 20, 14, 0.76);
+      --border: rgba(255, 255, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(180deg, #0b3312 0%, #1b6b1d 36%, #749b12 72%, #d9c200 100%) fixed;
+      overflow-x: hidden;
+    }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: grid;
+      place-items: center;
+      background: var(--bg-dark);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #preloader.done { opacity: 0; visibility: hidden; }
+
+    .hn-mark {
+      display: flex;
+      align-items: center;
+      font-size: clamp(82px, 22vw, 136px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .hn-mark .h {
+      color: var(--green);
+      opacity: 0;
+      transform: translateX(-20px);
+      text-shadow: 0 0 12px rgba(57, 255, 20, 0.85), 0 0 34px rgba(57, 255, 20, 0.55);
+      animation: slideIn 0.55s ease forwards, pulseGreen 2s ease-in-out infinite alternate;
+    }
+
+    .hn-mark .n {
+      color: var(--yellow);
+      opacity: 0;
+      transform: translateX(20px);
+      text-shadow: 0 0 12px rgba(255, 238, 0, 0.85), 0 0 34px rgba(255, 238, 0, 0.55);
+      animation: slideIn 0.55s ease 0.18s forwards, pulseYellow 2s ease-in-out 0.3s infinite alternate;
+    }
+
+    @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+
+    @keyframes pulseGreen {
+      from { text-shadow: 0 0 10px rgba(57, 255, 20, 0.7), 0 0 26px rgba(57, 255, 20, 0.4); }
+      to { text-shadow: 0 0 18px rgba(57, 255, 20, 1), 0 0 48px rgba(57, 255, 20, 0.75); }
+    }
+
+    @keyframes pulseYellow {
+      from { text-shadow: 0 0 10px rgba(255, 238, 0, 0.7), 0 0 26px rgba(255, 238, 0, 0.4); }
+      to { text-shadow: 0 0 18px rgba(255, 238, 0, 1), 0 0 48px rgba(255, 238, 0, 0.75); }
+    }
+
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.22;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    .orb.green { width: 320px; height: 320px; top: 6%; left: -80px; background: var(--green); }
+    .orb.yellow { width: 360px; height: 360px; bottom: 8%; right: -90px; background: var(--yellow); animation-delay: -5s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(35px, -28px) scale(1.12); }
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: #fff;
+      filter: blur(2.6px);
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes snowFall { to { transform: translate3d(28px, 108vh, 0); } }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(9, 24, 12, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .logo { font-size: 17px; font-weight: 900; letter-spacing: 0.04em; }
+    .logo .hawkis { color: var(--green); text-shadow: 0 0 10px rgba(57, 255, 20, 0.55); }
+    .logo .narsts { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 238, 0, 0.55); }
+
+    .burger {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 38px;
+      height: 38px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .burger span { height: 2.5px; border-radius: 2px; background: #fff; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.58);
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.25s ease;
+    }
+
+    .backdrop.open { opacity: 1; visibility: visible; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 210;
+      width: min(300px, 84vw);
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #111712;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+
+    .drawer.open { transform: translateX(0); }
+    .drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .drawer-close { background: none; border: 0; color: #fff; font-size: 26px; cursor: pointer; }
+    .drawer-nav { display: flex; flex-direction: column; gap: 8px; }
+
+    .drawer-nav a {
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.06);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .drawer-nav a:hover { background: rgba(57, 255, 20, 0.14); transform: translateX(-3px); }
+
+    .drawer-support {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .drawer-support a { color: var(--green); text-decoration: none; }
+
+    .wrap { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    .hero-box {
+      position: relative;
+      overflow: hidden;
+      padding: 22px 20px;
+      border-radius: 18px;
+      background: linear-gradient(125deg, rgba(10, 26, 14, 0.84), rgba(38, 48, 12, 0.78));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .hero-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.09) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: sheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheen { 0%, 70% { transform: translateX(-100%); } 100% { transform: translateX(130%); } }
+
+    .hero-lead { font-size: clamp(18px, 3.3vw, 26px); font-weight: 900; line-height: 1.25; }
+    .hero-lead .h-accent { color: var(--green); text-shadow: 0 0 12px rgba(57, 255, 20, 0.45); }
+    .hero-lead .n-accent { color: var(--yellow); text-shadow: 0 0 12px rgba(255, 238, 0, 0.45); }
+
+    .ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 0;
+      margin-bottom: 24px;
+    }
+
+    .ticker-track {
+      display: inline-flex;
+      gap: 32px;
+      padding-left: 100%;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      animation: tickerMove 18s linear infinite;
+    }
+
+    @keyframes tickerMove { to { transform: translateX(-100%); } }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 14px; }
+    .section-title { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .section-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .section-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, rgba(12, 22, 16, 0.85), rgba(57, 255, 20, 0.12) 55%, rgba(255, 238, 0, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+    }
+
+    .section-banner img {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 auto;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 238, 0, 0.45);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .section-banner-title { font-size: 15px; font-weight: 900; letter-spacing: 0.04em; }
+    .section-banner-sub { font-size: 12px; color: rgba(255, 255, 255, 0.82); margin-top: 3px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 238, 0, 0.55);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .sale-badge {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #111;
+      color: var(--green);
+      border: 1px solid rgba(57, 255, 20, 0.55);
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .card-name { font-size: 14px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+
+    .tag-violet {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(124, 58, 237, 0.38);
+      border: 1px solid rgba(167, 139, 250, 0.72);
+      color: #ede9fe;
+    }
+
+    .price { margin-top: auto; margin-bottom: 10px; display: flex; align-items: baseline; gap: 8px; }
+    .price .now { color: var(--green); font-size: 15px; font-weight: 800; }
+    .price .old { color: rgba(255, 255, 255, 0.55); font-size: 12px; text-decoration: line-through; }
+
+    .btn-buy {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--yellow);
+      color: #111;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .variants-toggle {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .variants-list { display: none; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .variants-list.open { display: flex; }
+
+    .variant-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+    }
+
+    .variant-price { color: var(--green); font-weight: 800; white-space: nowrap; }
+
+    .variant-pick {
+      padding: 5px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--yellow);
+      color: #111;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tg-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .tg-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .tg-box h3 { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--yellow); margin-bottom: 10px; }
+
+    .tg-list { display: flex; flex-direction: column; gap: 7px; }
+
+    .tg-row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+    }
+
+    .tg-row-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .tg-row-old { color: rgba(255, 255, 255, 0.52); font-size: 11px; text-decoration: line-through; white-space: nowrap; }
+    .tg-row-price { color: var(--green); font-weight: 800; white-space: nowrap; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: none;
+      place-items: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .modal.open { display: grid; }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      padding: 22px;
+      border-radius: 14px;
+      background: #141915;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .modal-close { position: absolute; top: 10px; right: 14px; background: none; border: 0; color: #fff; font-size: 24px; cursor: pointer; }
+    .modal-card h2 { font-size: 16px; color: var(--yellow); margin-bottom: 12px; }
+
+    .tg-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .tg-row a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(57, 255, 20, 0.14);
+      border: 1px solid rgba(57, 255, 20, 0.45);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .msg-box { padding: 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font-size: 13px; line-height: 1.45; margin-bottom: 12px; }
+
+    .btn-copy {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: #0b140c;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 2;
+      padding: 28px 16px 36px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.75;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 9px; }
+      .card-name { font-size: 12px; }
+      .price .now { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader" aria-hidden="true">
+    <div class="hn-mark"><span class="h">H</span><span class="n">N</span></div>
+  </div>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="orb green"></div>
+    <div class="orb yellow"></div>
+    <div id="snow"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="logo"><span class="hawkis">HAWKIS</span> <span class="narsts">NARSTS</span> SHOPWAY</div>
+    <button class="burger" id="openDrawer" type="button" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div>
+      <div class="drawer-top">
+        <span class="logo"><span class="hawkis">H</span><span class="narsts">N</span></span>
+        <button class="drawer-close" id="closeDrawer" type="button" aria-label="Закрыть">&times;</button>
+      </div>
+      <nav class="drawer-nav">
+        <a href="#gems">Гемы</a>
+        <a href="#passes">Пропуски</a>
+        <a href="#skins">Скины и наборы</a>
+        <a href="#standoff">Standoff 2</a>
+        <a href="#roblox">Roblox</a>
+        <a href="#amongus">Among Us</a>
+        <a href="#fcmobile">FC Mobile</a>
+        <a href="#telegram">Звезды и Премиум</a>
+        <a href="#tiktok">TikTok</a>
+      </nav>
+    </div>
+    <div class="drawer-support">
+      Поддержка и баги - <a href="https://t.me/IsoevichIsov" target="_blank" rel="noopener">@IsoevichIsov</a>
+    </div>
+  </aside>
+
+  <main class="wrap">
+    <section class="hero-box">
+      <p class="hero-lead">
+        Сайт для доната, основанная <span class="h-accent">Hawkis</span> &amp; <span class="n-accent">Narsts</span>!
+        Скидки и акции, забирай сейчас!
+      </p>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>HAWKIS NARSTS SHOPWAY</span>
+        <span>BRAWL STARS • STANDOFF 2 • ROBLOX • AMONG US</span>
+        <span>FC MOBILE • TELEGRAM • TIKTOK</span>
+        <span>ЗИМНИЙ ДРОП СКИДОК</span>
+        <span>HAWKIS NARSTS SHOPWAY</span>
+        <span>BRAWL STARS • STANDOFF 2 • ROBLOX • AMONG US</span>
+      </div>
+    </div>
+
+    <div class="section-head" id="gems">
+      <h2 class="section-title">Гемы</h2>
+      <span class="section-count" id="gemsCount"></span>
+    </div>
+    <div class="grid" id="gemsGrid"></div>
+
+    <div class="section-head" id="passes">
+      <h2 class="section-title">Пропуски</h2>
+      <span class="section-count" id="passesCount"></span>
+    </div>
+    <div class="grid" id="passesGrid"></div>
+
+    <div class="section-head" id="skins">
+      <h2 class="section-title">Скины и наборы</h2>
+      <span class="section-count" id="skinsCount"></span>
+    </div>
+    <div class="grid" id="skinsGrid"></div>
+
+    <div class="section-head" id="standoff">
+      <h2 class="section-title">Standoff 2</h2>
+      <span class="section-count" id="so2Count"></span>
+    </div>
+    <div class="grid" id="so2Grid"></div>
+
+    <div class="section-head" id="roblox">
+      <h2 class="section-title">Roblox</h2>
+      <span class="section-count" id="robloxCount"></span>
+    </div>
+    <div class="section-banner">
+      <img src="images (52).jpeg" alt="Robux" loading="lazy">
+      <div>
+        <div class="section-banner-title">ROBUX PACKS</div>
+        <div class="section-banner-sub">Пополнение баланса от 40 до 10,000 Robux</div>
+      </div>
+    </div>
+    <div class="grid" id="robloxGrid"></div>
+
+    <div class="section-head" id="amongus">
+      <h2 class="section-title">Among Us — STAR BUNDLE⭐️</h2>
+      <span class="section-count" id="amongCount"></span>
+    </div>
+    <div class="grid" id="amongGrid"></div>
+
+    <div class="section-head" id="fcmobile">
+      <h2 class="section-title">FC Mobile</h2>
+      <span class="section-count" id="fcCount"></span>
+    </div>
+    <div class="grid" id="fcGrid"></div>
+
+    <div class="section-head" id="telegram">
+      <h2 class="section-title">Звезды и Премиум Telegram</h2>
+      <span class="section-count">16 поз.</span>
+    </div>
+    <div class="tg-panel">
+      <div class="tg-box">
+        <h3>Телеграмм звезды</h3>
+        <div class="tg-list" id="tgStarsList"></div>
+      </div>
+      <div class="tg-box">
+        <h3>Премиум</h3>
+        <div class="tg-list" id="tgPremiumList"></div>
+      </div>
+    </div>
+
+    <div class="section-head" id="tiktok">
+      <h2 class="section-title">TikTok</h2>
+      <span class="section-count">7 поз.</span>
+    </div>
+    <div class="section-banner">
+      <img src="images (57).jpeg" alt="TikTok Coins" loading="lazy">
+      <div>
+        <div class="section-banner-title">TIKTOK COINS</div>
+        <div class="section-banner-sub">Монеты от 10🪙 до 210🪙 со скидкой</div>
+      </div>
+    </div>
+    <div class="tg-box">
+      <h3>Монеты TikTok</h3>
+      <div class="tg-list" id="tiktokList"></div>
+    </div>
+  </main>
+
+  <div class="modal" id="buyModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Закрыть">&times;</button>
+      <h2>ХОЧЕШЬ КУПИТЬ? ЖМИ СЮДА!</h2>
+      <div class="tg-row" id="orderLinks"></div>
+      <div class="msg-box" id="orderText"></div>
+      <button class="btn-copy" id="copyOrder" type="button">Скопировать сообщение</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    MADE BY ISOEVICH<br>
+    SITE FOR DONATE<br>
+    HAWKIS &amp; NARSTS
+  </footer>
+
+  <script>
+    const SELLERS = [
+      { user: 'hawkoff638', label: 'Написать @hawkoff638 с текстом' },
+      { user: 'narsts', label: 'Написать @narsts с текстом' }
+    ];
+
+    const GEMS = [
+      { img: 'IMG_20261221_180930_229.jpg', name: '30 GEMS', now: '229₽', old: '320₽' },
+      { img: 'IMG_20261221_180930_627.jpg', name: '80 GEMS', now: '549₽', old: '700₽' },
+      { img: 'IMG_20261221_180930_577.jpg', name: '170 GEMS', now: '999₽', old: '1300₽' },
+      { img: 'IMG_20261221_180930_059.jpg', name: '360 GEMS', now: '1899₽', old: '2200₽' },
+      { img: 'IMG_20261221_180930_718.jpg', name: '950 GEMS', now: '4999₽', old: '5999₽' },
+      { img: 'IMG_20261221_180930_883.jpg', name: '2000 GEMS', now: '10,099₽', old: '13,599₽' }
+    ];
+
+    const PASSES = [
+      { img: 'IMG_20261221_180929_957.jpg', name: 'BRAWL PASS', now: '1049₽', old: '1150₽' },
+      { img: 'IMG_20261221_180930_069.jpg', name: 'BRAWL PASS PLUS', now: '1450₽', old: '1700₽' },
+      { img: 'IMG_20261221_180930_227.jpg', name: 'PRO PASS', now: '2650₽', old: '3000₽' }
+    ];
+
+    const SKINS = [
+      { img: 'Screenshot_20261221_200618_Brawl Stars.jpg', name: 'НАБОР СКИНОВ', now: '2999₽', old: '5500₽' },
+      { img: 'Screenshot_20261221_200712_Brawl Stars.jpg', name: 'СКИН СТАРР НОВА', now: '1999₽', old: '2199₽' },
+      { img: 'Screenshot_20261221_200735_Brawl Stars.jpg', name: 'СКИН БОЛТ', now: '1699₽', old: '1999₽' },
+      { img: 'Screenshot_20261221_200750_Brawl Stars.jpg', name: 'СКИН ДЖЕССИ', now: '1699₽', old: '1999₽' },
+      {
+        img: 'b1d89739-a72e-4f63-9026-2d74a02bf378.webp',
+        name: 'НАБОР КИБЕРСПОРТИВНОЙ КОМАНДЫ',
+        badge: 'СПРЕЙ, ИКОНКА, СТИКЕР',
+        now: '419₽',
+        old: '499₽'
+      }
+    ];
+
+    const SO2 = [
+      { img: 'Screenshot_20261221_222314_Chrome.jpg', name: '100 ГОЛДЫ', now: '150₽', old: '199₽' },
+      { img: 'Screenshot_20261221_222327_Chrome.jpg', name: '500 ГОЛДЫ', now: '600₽', old: '799₽' },
+      { img: 'Screenshot_20261221_222342_Chrome.jpg', name: '1000 ГОЛДЫ', now: '999₽', old: '1099₽' },
+      { img: 'Screenshot_20261221_222355_Chrome.jpg', name: '3000 ГОЛДЫ', now: '2299₽', old: '2599₽' },
+      {
+        img: 'images (50).jpeg',
+        name: 'GOLD PASS',
+        variants: [
+          { label: 'Голд пасс без уровней', price: '900₽' },
+          { label: 'Голд пасс с уровнями', price: '1500₽' },
+          { label: '1ур', price: '139₽' },
+          { label: '10ур', price: '759₽' },
+          { label: '20ур', price: '1499₽' },
+          { label: '45ур', price: '2559₽' }
+        ]
+      },
+      {
+        img: 'Mobile_Bannerx.webp',
+        name: 'DICE SET',
+        variants: [
+          { label: '200', price: '3999₽' },
+          { label: '115', price: '2699₽' },
+          { label: '30', price: '949₽' },
+          { label: '10', price: '359₽' }
+        ]
+      }
+    ];
+
+    const ROBLOX = [
+      { img: 'images (52).jpeg', name: '10,000 Robux', now: '11,39K₽', old: '12,39K₽' },
+      { img: 'images (52).jpeg', name: '4,500 Robux', now: '5,600₽', old: '6,100₽' },
+      { img: 'images (52).jpeg', name: '1,700 Robux', now: '2 150₽', old: '2599₽' },
+      { img: 'images (52).jpeg', name: '800 Robux', now: '1 080₽', old: '1599₽' },
+      { img: 'images (52).jpeg', name: '400 Robux', now: '539₽', old: '599₽' },
+      { img: 'images (52).jpeg', name: '80 Robux', now: '119₽', old: '199₽' },
+      { img: 'images (52).jpeg', name: '40 Robux', now: '79₽', old: '99₽' }
+    ];
+
+    const AMONG_US = [
+      { img: 'images (56).jpeg', name: '20⭐️', now: '199₽', old: '249₽' },
+      { img: 'EGS_30Stars_Innersloth_AddOn_S2_1200x1600-46a4b46d5f0fdcffc32d0d9fc673393e.jpeg', name: '30⭐️', now: '259₽', old: '319₽' },
+      { img: 'images (55).jpeg', name: '50⭐️', now: '459₽', old: '549₽' },
+      { img: 'images (53).jpeg', name: '110⭐️', now: '899₽', old: '1099₽' },
+      { img: 'images (54).jpeg', name: '300⭐️', now: '2099₽', old: '2499₽' }
+    ];
+
+    const FC_MOBILE = [
+      { img: 'Screenshot_20261222_004137_Chrome.jpg', name: 'ЗВЕЗДНЫЙ АБОНЕМЕНТ', now: '1099₽', old: '1199₽' },
+      { img: 'Screenshot_20261222_004330_Chrome.jpg', name: '100 FC Points', now: '199₽', old: '249₽' },
+      { img: 'Screenshot_20261222_004343_Chrome.jpg', name: '520 FC Points', now: '559₽', old: '649₽' },
+      { img: 'Screenshot_20261222_004355_Chrome.jpg', name: '1070 FC Points', now: '1099₽', old: '1299₽' },
+      { img: 'Screenshot_20261222_004404_Chrome.jpg', name: '2200 FC Points', now: '2199₽', old: '2599₽' },
+      { img: 'Screenshot_20261222_004418_Chrome.jpg', name: '24,500 FC Points', now: '21999₽', old: '24999₽' }
+    ];
+
+    const TG_STARS = [
+      ['100⭐️', '199₽', '249₽'],
+      ['150⭐️', '299₽', '369₽'],
+      ['250⭐️', '499₽', '599₽'],
+      ['350⭐️', '659₽', '799₽'],
+      ['500⭐️', '959₽', '1149₽'],
+      ['750⭐️', '1399₽', '1649₽'],
+      ['1000⭐️', '1859₽', '2199₽'],
+      ['1500⭐️', '2699₽', '3199₽'],
+      ['2500⭐️', '4399₽', '5199₽'],
+      ['5000⭐️', '8599₽', '9999₽'],
+      ['10000⭐️', '17099₽', '19999₽']
+    ];
+
+    const TG_PREMIUM = [
+      ['Премиум 1мес', '259₽', '319₽'],
+      ['Премиум 3мес', '1199₽', '1399₽'],
+      ['Премиум 6мес', '1499₽', '1799₽'],
+      ['Премиум 12мес', '2739₽', '3199₽'],
+      ['Премиум 24мес', '3299₽', '3899₽']
+    ];
+
+    const TIKTOK = [
+      ['10🪙', '19₽', '29₽'],
+      ['20🪙', '29₽', '39₽'],
+      ['30🪙', '49₽', '65₽'],
+      ['50🪙', '79₽', '99₽'],
+      ['70🪙', '99₽', '129₽'],
+      ['139🪙', '199₽', '249₽'],
+      ['210🪙', '299₽', '369₽']
+    ];
+
+    function parsePrice(str) {
+      const clean = String(str).replace(/\s+/g, '').replace(/₽/g, '').replace(/,/g, '.');
+      if (/k$/i.test(clean)) return Number(clean.slice(0, -1)) * 1000;
+      return Number(clean) || 0;
+    }
+
+    function renderCards(list, gridId, countId, offerPrefix = '') {
+      const root = document.getElementById(gridId);
+      const countEl = document.getElementById(countId);
+      if (countEl) countEl.textContent = `${list.length} поз.`;
+
+      list.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        if (item.variants) {
+          card.innerHTML = `
+            <img src="${item.img}" alt="${item.name}" loading="lazy">
+            <div class="card-name">${item.name}</div>
+            <button class="variants-toggle" type="button">
+              <span>Варианты (${item.variants.length})</span>
+              <span class="arrow">Развернуть</span>
+            </button>
+            <div class="variants-list"></div>
+          `;
+          const toggle = card.querySelector('.variants-toggle');
+          const listEl = card.querySelector('.variants-list');
+          const arrow = card.querySelector('.arrow');
+
+          item.variants.forEach((v) => {
+            const row = document.createElement('div');
+            row.className = 'variant-item';
+            row.innerHTML = `
+              <span>${v.label}</span>
+              <div class="tg-row-right">
+                <span class="variant-price">${v.price}</span>
+                <button class="variant-pick" type="button">Купить</button>
+              </div>
+            `;
+            row.querySelector('.variant-pick').addEventListener('click', () => {
+              openOrder(`${offerPrefix ? offerPrefix + ' ' : ''}${item.name} — ${v.label} ${v.price}`);
+            });
+            listEl.appendChild(row);
+          });
+
+          toggle.addEventListener('click', () => {
+            const open = listEl.classList.toggle('open');
+            arrow.textContent = open ? 'Свернуть' : 'Развернуть';
+          });
+        } else {
+          const nowNum = parsePrice(item.now);
+          const oldNum = parsePrice(item.old);
+          const pct = oldNum > nowNum ? Math.round(((oldNum - nowNum) / oldNum) * 100) : 0;
+
+          card.innerHTML = `
+            ${pct > 0 ? `<span class="sale-badge">-${pct}%</span>` : ''}
+            <img src="${item.img}" alt="${item.name}" loading="lazy">
+            <div class="card-name">${item.name}</div>
+            ${item.badge ? `<div class="meta-row"><span class="tag-violet">${item.badge}</span></div>` : ''}
+            <div class="price">
+              <span class="now">${item.now}</span>
+              <span class="old">${item.old}</span>
+            </div>
+            <button class="btn-buy" type="button">Купить</button>
+          `;
+          card.querySelector('.btn-buy').addEventListener('click', () => {
+            openOrder(`${offerPrefix ? offerPrefix + ' ' : ''}${item.name} ${item.now}`);
+          });
+        }
+
+        root.appendChild(card);
+      });
+    }
+
+    function renderTgList(items, targetId, prefix) {
+      const root = document.getElementById(targetId);
+      items.forEach(([label, price, oldPrice]) => {
+        const row = document.createElement('div');
+        row.className = 'tg-row-item';
+        row.innerHTML = `
+          <span>${label}</span>
+          <div class="tg-row-right">
+            ${oldPrice ? `<span class="tg-row-old">${oldPrice}</span>` : ''}
+            <span class="tg-row-price">${price}</span>
+            <button class="variant-pick" type="button">Купить</button>
+          </div>
+        `;
+        row.querySelector('.variant-pick').addEventListener('click', () => {
+          openOrder(`${prefix} ${label} ${price}`);
+        });
+        root.appendChild(row);
+      });
+    }
+
+    renderCards(GEMS, 'gemsGrid', 'gemsCount');
+    renderCards(PASSES, 'passesGrid', 'passesCount');
+    renderCards(SKINS, 'skinsGrid', 'skinsCount');
+    renderCards(SO2, 'so2Grid', 'so2Count', 'Standoff 2');
+    renderCards(ROBLOX, 'robloxGrid', 'robloxCount', 'Roblox');
+    renderCards(AMONG_US, 'amongGrid', 'amongCount', 'Among Us STAR BUNDLE');
+    renderCards(FC_MOBILE, 'fcGrid', 'fcCount', 'FC Mobile');
+    renderTgList(TG_STARS, 'tgStarsList', 'Telegram');
+    renderTgList(TG_PREMIUM, 'tgPremiumList', 'Telegram');
+    renderTgList(TIKTOK, 'tiktokList', 'TikTok');
+
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('preloader').classList.add('done'), 1350);
+    });
+
+    const snow = document.getElementById('snow');
+    for (let i = 0; i < 48; i++) {
+      const f = document.createElement('i');
+      const size = 2.5 + Math.random() * 6.5;
+      f.className = 'flake';
+      f.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;opacity:${0.22 + Math.random() * 0.5};animation-duration:${5.5 + Math.random() * 7.5}s;animation-delay:${-Math.random() * 10}s`;
+      snow.appendChild(f);
+    }
+
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('backdrop');
+    const setDrawer = (open) => {
+      drawer.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      drawer.setAttribute('aria-hidden', String(!open));
+    };
+
+    document.getElementById('openDrawer').addEventListener('click', () => setDrawer(true));
+    document.getElementById('closeDrawer').addEventListener('click', () => setDrawer(false));
+    backdrop.addEventListener('click', () => setDrawer(false));
+    drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+
+    const modal = document.getElementById('buyModal');
+    const orderText = document.getElementById('orderText');
+    const orderLinks = document.getElementById('orderLinks');
+    const copyBtn = document.getElementById('copyOrder');
+
+    function openOrder(offer) {
+      const msg = `Здраствуйте! Я пришел вам по такому предложению: ${offer} могу ли яего приобрести?`;
+      const encoded = encodeURIComponent(msg);
+
+      orderText.textContent = msg;
+      copyBtn.textContent = 'Скопировать сообщение';
+      orderLinks.innerHTML = SELLERS.map((s) => (
+        `<a href="https://t.me/${s.user}?text=${encoded}" target="_blank" rel="noopener">${s.label}</a>`
+      )).join('');
+
+      modal.classList.add('open');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(orderText.textContent);
+        copyBtn.textContent = 'Скопировано';
+      } catch {
+        copyBtn.textContent = 'Выдели текст вручную';
+      }
+    });
+  </script>
+</body>
+</html>
