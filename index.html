@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HAWKIS NARSTS SHOPWAY</title>
+  <style>
+    :root {
+      --green: #39ff14;
+      --yellow: #ffee00;
+      --bg-dark: #0b0b0d;
+      --card: rgba(12, 20, 14, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --violet: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(180deg, #0b3312 0%, #1b6b1d 36%, #749b12 72%, #d9c200 100%) fixed;
+      overflow-x: hidden;
+    }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: grid;
+      place-items: center;
+      background: var(--bg-dark);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #preloader.done { opacity: 0; visibility: hidden; }
+
+    .hn-mark {
+      display: flex;
+      align-items: center;
+      font-size: clamp(76px, 20vw, 128px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .hn-mark .h {
+      color: var(--green);
+      opacity: 0;
+      transform: translateX(-18px);
+      animation: slideIn 0.55s ease forwards;
+    }
+
+    .hn-mark .n {
+      color: var(--yellow);
+      opacity: 0;
+      transform: translateX(18px);
+      animation: slideIn 0.55s ease 0.18s forwards;
+    }
+
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: #fff;
+      filter: blur(2.5px);
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes snowFall {
+      to { transform: translate3d(24px, 108vh, 0); }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(9, 24, 12, 0.78);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .logo { font-size: 17px; font-weight: 900; letter-spacing: 0.04em; }
+    .logo .hawkis { color: var(--green); }
+    .logo .narsts { color: var(--yellow); }
+
+    .burger {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 38px;
+      height: 38px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .burger span {
+      height: 2.5px;
+      border-radius: 2px;
+      background: #fff;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.25s ease;
+    }
+
+    .backdrop.open { opacity: 1; visibility: visible; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 210;
+      width: min(300px, 84vw);
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #111712;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .drawer-close { background: none; border: 0; color: #fff; font-size: 26px; cursor: pointer; }
+
+    .drawer-nav { display: flex; flex-direction: column; gap: 8px; }
+    .drawer-nav a {
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .drawer-support {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .drawer-support a { color: var(--green); text-decoration: none; }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .section-title {
+      margin: 28px 0 14px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .card-name {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag-violet {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(124, 58, 237, 0.35);
+      border: 1px solid rgba(167, 139, 250, 0.65);
+      color: #ede9fe;
+    }
+
+    .price {
+      margin-top: auto;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price .now { color: var(--green); font-size: 15px; font-weight: 800; }
+    .price .old { color: rgba(255, 255, 255, 0.55); font-size: 12px; text-decoration: line-through; }
+
+    .btn-buy {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--yellow);
+      color: #111;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: none;
+      place-items: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .modal.open { display: grid; }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+      border-radius: 14px;
+      background: #141915;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: none;
+      border: 0;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .modal-card h2 { font-size: 16px; color: var(--yellow); margin-bottom: 12px; }
+
+    .tg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tg-row a {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(57, 255, 20, 0.14);
+      border: 1px solid rgba(57, 255, 20, 0.4);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .msg-box {
+      padding: 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .btn-copy {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: #0b140c;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 2;
+      padding: 28px 16px 36px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.75;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 9px; }
+      .card-name { font-size: 12px; }
+      .price .now { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader" aria-hidden="true">
+    <div class="hn-mark"><span class="h">H</span><span class="n">N</span></div>
+  </div>
+
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="logo"><span class="hawkis">HAWKIS</span> <span class="narsts">NARSTS</span> SHOPWAY</div>
+    <button class="burger" id="openDrawer" type="button" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div>
+      <div class="drawer-top">
+        <span class="logo"><span class="hawkis">H</span><span class="narsts">N</span></span>
+        <button class="drawer-close" id="closeDrawer" type="button" aria-label="Закрыть">&times;</button>
+      </div>
+      <nav class="drawer-nav">
+        <a href="#gems">Гемы</a>
+        <a href="#passes">Пропуски</a>
+        <a href="#skins">Скины и наборы</a>
+      </nav>
+    </div>
+    <div class="drawer-support">
+      Поддержка и баги - <a href="https://t.me/IsoevichIsov" target="_blank" rel="noopener">@IsoevichIsov</a>
+    </div>
+  </aside>
+
+  <main class="wrap">
+    <h2 class="section-title" id="gems">Гемы</h2>
+    <div class="grid" id="gemsGrid"></div>
+
+    <h2 class="section-title" id="passes">Пропуски</h2>
+    <div class="grid" id="passesGrid"></div>
+
+    <h2 class="section-title" id="skins">Скины и наборы</h2>
+    <div class="grid" id="skinsGrid"></div>
+  </main>
+
+  <div class="modal" id="buyModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Закрыть">&times;</button>
+      <h2>ХОЧЕШЬ КУПИТЬ? ЖМИ СЮДА!</h2>
+      <div class="tg-row">
+        <a href="https://t.me/hawkoff638" target="_blank" rel="noopener">ТГ - @hawkoff638</a>
+        <a href="https://t.me/narsts" target="_blank" rel="noopener">@narsts</a>
+      </div>
+      <div class="msg-box" id="orderText"></div>
+      <button class="btn-copy" id="copyOrder" type="button">Скопировать сообщение</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    MADE BY ISOEVICH<br>
+    SITE FOR DONATE<br>
+    HAWKIS &amp; NARSTS
+  </footer>
+
+  <script>
+    const GEMS = [
+      { img: 'IMG_20261221_180930_229.jpg', name: '30 GEMS', now: '229₽', old: '320₽' },
+      { img: 'IMG_20261221_180930_627.jpg', name: '80 GEMS', now: '549₽', old: '700₽' },
+      { img: 'IMG_20261221_180930_577.jpg', name: '170 GEMS', now: '999₽', old: '1300₽' },
+      { img: 'IMG_20261221_180930_059.jpg', name: '360 GEMS', now: '1899₽', old: '2200₽' },
+      { img: 'IMG_20261221_180930_718.jpg', name: '950 GEMS', now: '4999₽', old: '5999₽' },
+      { img: 'IMG_20261221_180930_883.jpg', name: '2000 GEMS', now: '10,099₽', old: '13,599₽' }
+    ];
+
+    const PASSES = [
+      { img: 'IMG_20261221_180929_957.jpg', name: 'BRAWL PASS', now: '1049₽', old: '1150₽' },
+      { img: 'IMG_20261221_180930_069.jpg', name: 'BRAWL PASS PLUS', now: '1450₽', old: '1700₽' },
+      { img: 'IMG_20261221_180930_227.jpg', name: 'PRO PASS', now: '2650₽', old: '3000₽' }
+    ];
+
+    const SKINS = [
+      { img: 'Screenshot_20261221_200618_Brawl Stars.jpg', name: 'НАБОР СКИНОВ', now: '5399₽', old: '5500₽' },
+      { img: 'Screenshot_20261221_200712_Brawl Stars.jpg', name: 'СКИН СТАРР НОВА', now: '1999₽', old: '2199₽' },
+      { img: 'Screenshot_20261221_200735_Brawl Stars.jpg', name: 'СКИН БОЛТ', now: '1699₽', old: '1999₽' },
+      { img: 'Screenshot_20261221_200750_Brawl Stars.jpg', name: 'СКИН ДЖЕССИ', now: '1699₽', old: '1999₽' },
+      {
+        img: 'b1d89739-a72e-4f63-9026-2d74a02bf378.webp',
+        name: 'НАБОР КИБЕРСПОРТИВНОЙ КОМАНДЫ',
+        badge: 'СПРЕЙ, ИКОНКА, СТИКЕР',
+        now: '419₽',
+        old: '499₽'
+      }
+    ];
+
+    function renderCards(list, targetId) {
+      const root = document.getElementById(targetId);
+      list.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.name}" loading="lazy">
+          <div class="card-name">${item.name}</div>
+          ${item.badge ? `<div class="meta-row"><span class="tag-violet">${item.badge}</span></div>` : ''}
+          <div class="price">
+            <span class="now">${item.now}</span>
+            <span class="old">${item.old}</span>
+          </div>
+          <button class="btn-buy" type="button">Купить</button>
+        `;
+        card.querySelector('.btn-buy').addEventListener('click', () => {
+          openOrder(`${item.name} ${item.now}`);
+        });
+        root.appendChild(card);
+      });
+    }
+
+    renderCards(GEMS, 'gemsGrid');
+    renderCards(PASSES, 'passesGrid');
+    renderCards(SKINS, 'skinsGrid');
+
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('preloader').classList.add('done'), 1200);
+    });
+
+    const snow = document.getElementById('snow');
+    for (let i = 0; i < 36; i++) {
+      const f = document.createElement('i');
+      const size = 3 + Math.random() * 6;
+      f.className = 'flake';
+      f.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;opacity:${0.25 + Math.random() * 0.45};animation-duration:${6 + Math.random() * 7}s;animation-delay:${-Math.random() * 10}s`;
+      snow.appendChild(f);
+    }
+
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('backdrop');
+    const setDrawer = (open) => {
+      drawer.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      drawer.setAttribute('aria-hidden', String(!open));
+    };
+
+    document.getElementById('openDrawer').addEventListener('click', () => setDrawer(true));
+    document.getElementById('closeDrawer').addEventListener('click', () => setDrawer(false));
+    backdrop.addEventListener('click', () => setDrawer(false));
+    drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+
+    const modal = document.getElementById('buyModal');
+    const orderText = document.getElementById('orderText');
+    const copyBtn = document.getElementById('copyOrder');
+
+    function openOrder(offer) {
+      orderText.textContent = `Здраствуйте! Я пришел вам по такому предложению: ${offer} могу ли яего приобрести?`;
+      copyBtn.textContent = 'Скопировать сообщение';
+      modal.classList.add('open');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(orderText.textContent);
+        copyBtn.textContent = 'Скопировано';
+      } catch {
+        copyBtn.textContent = 'Выдели текст вручную';
+      }
+    });
+  </script>
+</body>
+</html>
